@@ -18,4 +18,4 @@ const usercard = ({ user }) => {
     );  
 };
 export default usercard;
-import './usercard.css'; // Assuming you have a CSS file for styling
+import './usercard.css'; 

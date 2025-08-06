@@ -6,6 +6,7 @@ function App() {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [repos, setRepos] = useState([]);
 
   // Load theme from localStorage or default to 'light'
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
@@ -26,13 +27,14 @@ function App() {
   // Fetch GitHub user data
   const fetchUser = async () => {
     if (!username) {
-      setError('Please enter a username');
+      setError("Please enter a Github username.");
       return;
     }
 
     setLoading(true);
     setError('');
     setUserData(null);
+    setRepos([]);
 
     try {
       const response = await fetch(`https://api.github.com/users/${username}`);
@@ -40,6 +42,10 @@ function App() {
         throw new Error('User not found');
       }
       const data = await response.json();
+      const reposResponse = await fetch(data.repos_url);
+      const reposData = await reposResponse.json();
+      const topRepos = reposData.sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, 5);
+      setRepos(topRepos);
       setUserData(data);
     } catch (err) {
       setError(err.message);
@@ -64,7 +70,7 @@ function App() {
         Toggle to {theme === 'light' ? 'Dark' : 'Light'} Mode
       </button>
 
-      {loading && <p>Loading...</p>}
+      {loading && <p>Loading user info...</p>}
       {error && <p style={{ color: 'red' }}>{error}</p>}
 
       {userData && (
@@ -80,6 +86,21 @@ function App() {
           <p><strong>Followers:</strong> {userData.followers}</p>
           <p><strong>Following:</strong> {userData.following}</p>
           <p><strong>Public Repos:</strong> {userData.public_repos}</p>
+        </div>
+      )}
+
+      {repos.length > 0 && (
+        <div>
+          <h3>Top Repositories:</h3>
+          <ul>
+            {repos.map((repo) => (
+              <li key={repo.id}>
+                <a href={repo.html_url} target="_blank" rel="noopener noreferrer">
+                  {repo.name} ⭐ {repo.stargazers_count}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
